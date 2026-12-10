@@ -34,6 +34,7 @@ Copy `.env.example` to `.env` and replace the placeholder value. `.env` is git-i
 ## Documentation
 
 - `docs/requirements.md` — requirements for the to-do application (Stage 1).
+- `docs/architecture.md` — architecture for the to-do application, including requirement coverage (Stage 2).
 - `docs/traceability.md` — matrix linking acceptance criteria, requirements, architecture, plan, code and tests.
 
 ## Repository contents
@@ -44,7 +45,7 @@ Copy `.env.example` to `.env` and replace the placeholder value. `.env` is git-i
 - `.github/prompts/` — reusable workflow prompts
 - `.github/skills/` — domain guidance used by the agents
 - `.vscode/` — MCP server configuration (`mcp.json`) and workspace settings
-- `docs/` — generated requirements and traceability documents (see [Documentation](#documentation))
+- `docs/` — generated requirements, architecture and traceability documents (see [Documentation](#documentation))
 - `user-story/` — local story inputs (git-ignored)
 - `.sdlc/` — workflow state and retry log (`state.md`, `retry-log.md`)
 - `README.md`, `.gitignore`, `.env.example` — repository setup, local-data exclusions and configuration template
