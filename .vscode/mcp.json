@@ -1,0 +1,19 @@
+
+{
+  "servers": {
+    "jira": {
+      "type": "stdio",
+      "command": "C:\\Users\\VarunaSreeN\\.local\\bin\\uvx.exe",
+      "args": [
+        "mcp-atlassian@latest"
+      ],
+      "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "JIRA_URL": "https://jiraeu.epam.com",
+        "READ_ONLY_MODE": "true",
+        "TOOLSETS": "all",
+        "MCP_VERBOSE": "true"
+      }
+    }
+  }
+}
