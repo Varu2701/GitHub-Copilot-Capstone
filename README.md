@@ -21,6 +21,21 @@ Supported file inputs are `.md`, `.txt`, `.docx`, and `.pdf`. Jira/Confluence re
 
 The orchestrator delegates requirements, architecture, design review, implementation planning, implementation, code review, verification, and pull request preparation to the specialist agents. The `docs-sync` agent runs after each stage. The workflow pauses for human approval at its gates; no agent merges a pull request.
 
+## Configuration
+
+Copy `.env.example` to `.env` and replace the placeholder value. `.env` is git-ignored and must not be committed.
+
+| Variable | Read by | Purpose |
+|----------|---------|---------|
+| `JIRA_PERSONAL_TOKEN` | Jira MCP server (`.vscode/mcp.json`, `envFile`) | Authentication for Jira retrieval. Optional; only needed if you use Jira retrieval. |
+
+`JIRA_URL`, `READ_ONLY_MODE`, `TOOLSETS` and `MCP_VERBOSE` are set inline in `.vscode/mcp.json`, not in `.env`.
+
+## Documentation
+
+- `docs/requirements.md` — requirements for the to-do application (Stage 1).
+- `docs/traceability.md` — matrix linking acceptance criteria, requirements, architecture, plan, code and tests.
+
 ## Repository contents
 
 - `.github/agents/` — orchestrator and stage-specific agents
@@ -28,7 +43,11 @@ The orchestrator delegates requirements, architecture, design review, implementa
 - `.github/instructions/` — repository and path-specific rules
 - `.github/prompts/` — reusable workflow prompts
 - `.github/skills/` — domain guidance used by the agents
-- `README.md` and `.gitignore` — repository setup and local-data exclusions
+- `.vscode/` — MCP server configuration (`mcp.json`) and workspace settings
+- `docs/` — generated requirements and traceability documents (see [Documentation](#documentation))
+- `user-story/` — local story inputs (git-ignored)
+- `.sdlc/` — workflow state and retry log (`state.md`, `retry-log.md`)
+- `README.md`, `.gitignore`, `.env.example` — repository setup, local-data exclusions and configuration template
 
 The post-tool hook is currently configured for Windows PowerShell. It records workspace-relative file paths for `docs-sync`; it does not approve, commit, or publish changes.
 
