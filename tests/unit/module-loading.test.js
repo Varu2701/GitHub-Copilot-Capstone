@@ -15,6 +15,10 @@ const DEFINE_CALL_PATTERN = /SimpleTodo\.define\(\s*['"]([^'"]+)['"]/g;
 const USE_CALL_PATTERN = /SimpleTodo\.use\(\s*['"]([^'"]+)['"]/g;
 const EXPECTED_CSP =
   "default-src 'none'; script-src 'self' file:; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'";
+const INLINE_SCRIPT_PATTERN = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+const INLINE_HANDLER_PATTERN = /\son[a-z]+\s*=/i;
+const UNSAFE_DOM_OR_EVAL_PATTERN = /\binnerHTML\b|\binsertAdjacentHTML\b|\beval\s*\(|\bnew\s+Function\b/;
+const NETWORK_API_PATTERN = /\b(fetch|XMLHttpRequest|WebSocket|sendBeacon)\b/;
 
 function namesCalledBy(pattern, source) {
   return Array.from(source.matchAll(pattern), (match) => match[1]);
@@ -114,3 +118,40 @@ test('NFR-3 index.html sets the exact CSP from architecture section 8', () => {
   assert.ok(cspMetaTag, 'expected a CSP meta tag in index.html');
   assert.equal(cspMetaTag[1], EXPECTED_CSP);
 });
+
+test('NFR-11 index.html has no inline script and no on* handler attribute', () => {
+  const html = readProjectFile('index.html');
+  const inlineScriptBodies = Array.from(html.matchAll(INLINE_SCRIPT_PATTERN), (match) => match[1].trim());
+  assert.deepEqual(inlineScriptBodies.filter((body) => body.length > 0), []);
+  assert.doesNotMatch(html, INLINE_HANDLER_PATTERN);
+});
+
+test('NFR-12 every SimpleTodo.use(name) is defined by an earlier script', () => {
+  const definedNames = new Set();
+  const missing = [];
+  for (const file of listScriptSources().filter((source) => source !== null)) {
+    const source = readProjectFile(file);
+    for (const name of namesCalledBy(USE_CALL_PATTERN, source)) {
+      if (!definedNames.has(name) && !namesCalledBy(DEFINE_CALL_PATTERN, source).includes(name)) {
+        missing.push(`${file}: ${name}`);
+      }
+    }
+    namesCalledBy(DEFINE_CALL_PATTERN, source).forEach((name) => definedNames.add(name));
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('NFR-1 no innerHTML or eval in src/js', () => {
+  const offenders = listJavaScriptFiles(SRC_JS_DIRECTORY).filter((file) =>
+    UNSAFE_DOM_OR_EVAL_PATTERN.test(readProjectFile(file)),
+  );
+  assert.deepEqual(offenders, []);
+});
+
+test('NFR-3 no network API in src/js', () => {
+  const offenders = listJavaScriptFiles(SRC_JS_DIRECTORY).filter((file) =>
+    NETWORK_API_PATTERN.test(readProjectFile(file)),
+  );
+  assert.deepEqual(offenders, []);
+});
+

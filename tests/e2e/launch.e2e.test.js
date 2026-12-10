@@ -1,47 +1,60 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BROWSER_NAMES, indexPageUrl, launchBrowser } from '../support/browser.js';
+import { BROWSER_NAMES } from '../support/browser.js';
+import {
+  addTask,
+  cspViolations,
+  openAppPage,
+  rowTitles,
+  withAppPage,
+} from '../support/app-page.js';
 
-const CSP_LISTENER_SCRIPT = `
-  window.__cspViolations = [];
-  document.addEventListener('securitypolicyviolation', (event) => {
-    window.__cspViolations.push(event.violatedDirective);
-  });
-`;
 const STYLED_ELEMENT_SELECTOR = 'main';
 const EXPECTED_MAX_WIDTH = '640px';
 
-async function openIndexPage(browser) {
-  const page = await browser.newPage();
-  const consoleErrors = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
-      consoleErrors.push(message.text());
-    }
-  });
-  await page.addInitScript(CSP_LISTENER_SCRIPT);
-  await page.goto(indexPageUrl(), { waitUntil: 'load' });
-  return { page, consoleErrors };
-}
-
 for (const browserName of BROWSER_NAMES) {
-  test(`NFR-10 NFR-13 spike: file URL defines SimpleTodo, reports no CSP violation and applies styles in ${browserName}`, async () => {
-    const browser = await launchBrowser(browserName);
-    try {
-      const { page, consoleErrors } = await openIndexPage(browser);
+  test(`NFR-13 page opens from a file URL and the list renders in ${browserName}`, async () => {
+    await withAppPage(browserName, async ({ page, consoleMessages }) => {
       const namespaceType = await page.evaluate(() => typeof window.SimpleTodo);
-      const cspViolations = await page.evaluate(() => window.__cspViolations);
       const maxWidth = await page.evaluate(
         (selector) => window.getComputedStyle(document.querySelector(selector)).maxWidth,
         STYLED_ELEMENT_SELECTOR,
       );
-
       assert.equal(namespaceType, 'object');
-      assert.deepEqual(cspViolations, []);
-      assert.deepEqual(consoleErrors, []);
       assert.equal(maxWidth, EXPECTED_MAX_WIDTH);
-    } finally {
-      await browser.close();
-    }
+      assert.equal(await page.locator('#task-list .empty').textContent(), 'No tasks yet.');
+      assert.deepEqual(consoleMessages.filter((message) => message.type === 'error'), []);
+    });
+  });
+
+  test(`NFR-10 launch passes in ${browserName}`, async () => {
+    await withAppPage(browserName, async ({ page }) => {
+      assert.equal(await page.title(), 'Simple To-Do');
+      assert.deepEqual(await cspViolations(page), []);
+    });
+  });
+
+  test(`NFR-13 CSP smoke test runs in every e2e run in ${browserName}`, async () => {
+    await withAppPage(browserName, async ({ page }) => {
+      await addTask(page, 'CSP check');
+      assert.deepEqual(await cspViolations(page), []);
+    });
+  });
+
+  test(`NFR-13 reopening the same file path shows saved tasks in ${browserName}`, async () => {
+    await withAppPage(browserName, async ({ context, page }) => {
+      await addTask(page, 'Saved across opens');
+      await page.close();
+      const reopened = await openAppPage(context);
+      assert.deepEqual(await rowTitles(reopened.page), ['Saved across opens']);
+    });
+  });
+
+  test(`NFR-3 page writes no console output except reason codes in ${browserName}`, async () => {
+    await withAppPage(browserName, async ({ page, consoleMessages }) => {
+      await addTask(page, 'Quiet');
+      await addTask(page, '');
+      assert.deepEqual(consoleMessages, []);
+    });
   });
 }
