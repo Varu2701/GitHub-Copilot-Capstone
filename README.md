@@ -33,9 +33,10 @@ Copy `.env.example` to `.env` and replace the placeholder value. `.env` is git-i
 
 ## Documentation
 
-- `docs/requirements.md` — requirements for the to-do application (Stage 1).
-- `docs/architecture.md` — architecture for the to-do application, including requirement coverage (Stage 2).
-- `docs/traceability.md` — matrix linking acceptance criteria, requirements, architecture, plan, code and tests.
+- `docs/requirements.md` — requirements v4.1 for the to-do application (Stage 1; G3 decisions in §9 entries 7–9).
+- `docs/architecture.md` — architecture v4.1 for the to-do application, including requirement coverage (§12) and revision history (§13) (Stage 2).
+- `docs/design-review.md` — design review rounds (Round 2 verdict: "Approve with changes") and agreed design decisions for the to-do application (Stage 3).
+- `docs/traceability.md` — matrix linking requirements, architecture, plan, code and tests.
 
 ## Repository contents
 
@@ -45,7 +46,7 @@ Copy `.env.example` to `.env` and replace the placeholder value. `.env` is git-i
 - `.github/prompts/` — reusable workflow prompts
 - `.github/skills/` — domain guidance used by the agents
 - `.vscode/` — MCP server configuration (`mcp.json`) and workspace settings
-- `docs/` — generated requirements, architecture and traceability documents (see [Documentation](#documentation))
+- `docs/` — generated requirements, architecture, design-review and traceability documents (see [Documentation](#documentation))
 - `user-story/` — local story inputs (git-ignored)
 - `.sdlc/` — workflow state and retry log (`state.md`, `retry-log.md`)
 - `README.md`, `.gitignore`, `.env.example` — repository setup, local-data exclusions and configuration template
@@ -55,3 +56,5 @@ The post-tool hook is currently configured for Windows PowerShell. It records wo
 ## Validation
 
 This starter has no application source code or test suite yet. The workflow will generate project artifacts based on the approved user story. Validate any generated implementation using the commands and tests specified by that story's implementation plan.
+
+For the to-do application (architecture v4.1, §2, §8 and §9), the planned launch model is to open `index.html` directly from the file system (`file://`), with no web server. There is no CI yet; planned verification is a local Windows run on Node 22 LTS. These are design statements; the application code does not exist yet.
