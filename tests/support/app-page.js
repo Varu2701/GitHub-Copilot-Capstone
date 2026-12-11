@@ -74,9 +74,38 @@ export function seedEnvelope(records) {
   return JSON.stringify({ schemaVersion: 1, tasks: records });
 }
 
+/** Returns the raw stored text of the app key, or null when nothing is stored. */
+export async function readStoredText(page) {
+  return page.evaluate((key) => window.localStorage.getItem(key), TASKS_KEY);
+}
+
 export async function readStoredTasks(page) {
-  const raw = await page.evaluate((key) => window.localStorage.getItem(key), TASKS_KEY);
+  const raw = await readStoredText(page);
   return raw === null ? null : JSON.parse(raw);
+}
+
+/**
+ * Makes writes to the app key throw while enabled, without a reload (FR-14 tests).
+ * The wrapper is installed once per page and only affects the app key.
+ */
+export async function setTaskWriteFailure(page, enabled) {
+  await page.evaluate(
+    ([key, on]) => {
+      if (!window.__writeFailureInstalled) {
+        window.__writeFailureInstalled = true;
+        window.__failTaskWrites = false;
+        const realSetItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (storageKey, value) {
+          if (storageKey === key && window.__failTaskWrites) {
+            throw new Error('blocked');
+          }
+          return realSetItem.call(this, storageKey, value);
+        };
+      }
+      window.__failTaskWrites = on;
+    },
+    [TASKS_KEY, enabled],
+  );
 }
 
 export async function storageWriteCount(page) {
