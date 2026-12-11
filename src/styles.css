@@ -1,0 +1,85 @@
+body {
+  margin: 0;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+  color: #1a1a1a;
+  background-color: #ffffff;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+input[type="text"] {
+  flex: 1 1 16rem;
+  padding: 0.5rem;
+  font: inherit;
+}
+
+button {
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #1a5fb4;
+  outline-offset: 2px;
+}
+
+#task-list {
+  list-style: none;
+  padding: 0;
+}
+
+#task-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #d0d0d0;
+}
+
+.task-title {
+  flex: 1 1 12rem;
+  overflow-wrap: anywhere;
+}
+
+/* Stored empty or non-text titles, shown as Not Found (NFR-5). */
+.task-title.placeholder {
+  font-style: italic;
+  color: #595959;
+}
+
+/* Status text must reach 4.5:1 against the white background (NFR-9). */
+.task-status {
+  color: #2e6b2e;
+  font-weight: 600;
+}
+
+#task-list li:has(input[type="checkbox"]:not(:checked)) .task-status {
+  color: #7a4a00;
+}
+
+.message {
+  flex: 1 1 100%;
+  margin: 0.25rem 0 0.5rem;
+  color: #a40000;
+  font-weight: 600;
+}
+
+.empty {
+  color: #595959;
+  font-style: italic;
+  border-bottom: none;
+}
