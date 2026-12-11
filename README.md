@@ -38,6 +38,8 @@ Copy `.env.example` to `.env` and replace the placeholder value. `.env` is git-i
 - `docs/design-review.md` — design review rounds (Round 2 verdict: "Approve with changes") and agreed design decisions for the to-do application (Stage 3).
 - `docs/impl-plan.md` — implementation plan for the to-do application: planned tasks T-1 to T-47 in priority groups P0 to P3, approved at G4 (Stage 4). Each task's status is in the Status column of that file. The code for these tasks is in `index.html`, `src/`, `tests/` and `scripts/`.
 - `docs/traceability.md` — matrix linking requirements, architecture, plan, code and tests.
+- `docs/verification-report.md` — verification report for the to-do application (Stage 7). Its automated results and verdict are recorded there.
+- `docs/pr-description.md` — pull request description for the to-do application (Stage 8).
 
 ## Repository contents
 
@@ -80,7 +82,7 @@ npm run check:trace
 - `npm run test:e2e` runs the browser tests in Chromium and Firefox.
 - `npm run check:trace` checks that every FR, NFR and AC ID appears in a test name.
 
-Safari and Edge are not automated. They are checked by hand with the [manual browser checklist](docs/architecture.md#95-manual-browser-checklist-safari-on-macos-edge-on-windows-q-2-dr-31) in architecture §9.5.
+Safari and Edge are not automated. They are checked by hand with the [manual browser checklist](docs/architecture.md#95-manual-browser-checklist-safari-on-macos-edge-on-windows-q-2-dr-31) in architecture §9.5. At gate G8 the human reported Safari on macOS and Edge as PASS (T-46) and `.env` and token status as PASS (T-4). No evidence record has been supplied, so both are **Human-reported PASS; evidence record pending (architecture §9.5)**. They are not verified. The automated verdict is in [`docs/verification-report.md`](docs/verification-report.md).
 
 ## Validation
 

@@ -4,6 +4,8 @@ Date: 2026-12-11   Status: BLOCKED
 
 Branch `feature/simple-todo-app`, HEAD `e9fcad4`. Verdict reason: all automated suites pass and AC1–AC6 pass on Chromium and Firefox, but Safari and Edge (T-46, NFR-10) were not run and T-4 is an open human item. Both are BLOCKED, not PASS (see "Human-blocked items"). No test or production file was changed in this run; `git status` shows only the untracked `.sdlc/` folder, which was already present.
 
+**Dated note, 2026-12-11 (human status at gate G8):** The human reported T-46 (Safari on macOS and Edge checks) as PASS, and T-4 (`.env` ignored and token rotation) as PASS. No evidence record was supplied. Both are therefore recorded as **Human-reported PASS; evidence record pending (architecture §9.5)**. They are not verified by this report. The verdict was BLOCKED only because of these two items. The Status line above is unchanged, because the evidence records are still missing. The automated results in this report are unchanged and were not re-run for this note. No `.env` value was read.
+
 ## Commands Run
 | Command | Result | Duration |
 |---------|--------|----------|
@@ -144,7 +146,9 @@ EXIT=0
 | Item | Status | Reason |
 |------|--------|--------|
 | T-46 [HUMAN, MANUAL]: Safari and Edge run (NFR-10, D-7) | BLOCKED (not run) | Safari cannot run on this Windows host: Not Found: macOS host with Safari. Edge was not run by an automated or manual step in this session. Requires a tester with a macOS host and an Edge manual run recorded per the checklist. |
-| T-4 [HUMAN]: Confirm `.env` and token status (R-6) | BLOCKED (not run) | Human item. Status is `Todo` in `docs/impl-plan.md`. It is for release only and does not gate code. No `.env` value was read. |
+| T-4 [HUMAN]: Confirm `.env` and token status (R-6) | BLOCKED (not run) | Human item. Status was `Todo` when this run was made. The human later reported it as PASS (see the dated note at the top): Human-reported PASS; evidence record pending (architecture §9.5). It is for release only and does not gate code. No `.env` value was read. |
+
+Dated note, 2026-12-11: the table above is the state at the verification run. The human reported T-46 and T-4 as PASS at gate G8. Both are Human-reported PASS; evidence record pending (architecture §9.5). Neither is verified by this report.
 
 ## Defects Found
 | ID | Severity | Description | Repro | Suggested owner |
@@ -154,8 +158,8 @@ EXIT=0
 No failing tests. No production defects found in the acceptance criteria.
 
 ## Not Verified / Limitations
-- Safari and Edge were not run (T-46, BLOCKED). NFR-10 is only partly verified (Chromium and Firefox).
-- T-4 (`.env` and token status) is a human item and was not checked (BLOCKED).
+- Safari and Edge were not run in this verification (T-46). The human reported them as PASS at G8, with the evidence record pending (architecture §9.5). NFR-10 is verified by automation only for Chromium and Firefox.
+- T-4 (`.env` and token status) is a human item. It was not checked in this run. The human reported it as PASS at G8, with the evidence record pending.
 - No coverage tool is configured (Not Found: tool).
 - No dedicated secret-leakage test exists; the app holds no secrets.
 - No timeout test exists because the app makes no network calls.
