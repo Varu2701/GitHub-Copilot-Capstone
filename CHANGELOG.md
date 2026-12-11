@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.1.0] - 2026-12-11
 
 Known limitations in this release:
-- Browser coverage: Chromium and Firefox are tested automatically. Safari and Edge are checked by a manual checklist only, and that run is still pending.
+- Browser coverage: Chromium and Firefox are tested automatically. Safari and Edge are checked by a manual checklist only. A human reported PASS for both; the evidence record is pending, so this is not verified.
 - Dev-only dependency: `playwright` is pinned to exactly 1.65.2 and is used only by the tests. The application does not use it.
 
 ### Added

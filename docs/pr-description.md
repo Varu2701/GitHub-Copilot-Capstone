@@ -12,7 +12,7 @@ All generated changes and supporting evidence must be reviewed and validated by 
 ## Summary
 This PR adds a single-page to-do app that runs by opening `index.html` directly in a browser, with no server and no build step. Users can add, view, complete, edit and delete tasks, and tasks are kept in browser storage between sessions. It implements Jira story EPMCDMETST-77147 (AC1 to AC6) and requirements FR-1 to FR-16 and NFR-1 to NFR-13 in `docs/requirements.md` (v4.1).
 
-Verification status is **BLOCKED**, not PASS: all automated suites pass, but Safari and Edge have not been run (T-46) and the `.env`/token confirmation (T-4) is open. Both are human items listed under Known Limitations and the Reviewer Checklist.
+Verification status is **BLOCKED**, not PASS: all automated suites pass on Node 22.24.0. Two human items remain open: the Safari and Edge runs (T-46) and the `.env`/token confirmation (T-4). The human reported both as PASS at gate G8, but no evidence record has been supplied yet. Both are therefore **Human-reported PASS; evidence record pending (architecture §9.5)**, and this PR does not verify them. See Known Limitations and the Reviewer Checklist.
 
 ## Changes Made
 Every file in `git diff --stat main...HEAD` is listed. Files are grouped by area; the reason column cites the task (T-xx) and requirement (FR-x / NFR-x) from `docs/impl-plan.md` and `docs/requirements.md`.
@@ -88,7 +88,7 @@ Every file in `git diff --stat main...HEAD` is listed. Files are grouped by area
 - `docs/pr-description.md` — added — this PR body (T-44)
 
 ## Test Evidence
-Source: `docs/verification-report.md` (branch `feature/simple-todo-app`, HEAD `e9fcad4`). Verdict in that report: **BLOCKED** (T-46 and T-4 are human items).
+Source: `docs/verification-report.md` (branch `feature/simple-todo-app`; automated run at HEAD `e9fcad4`; later commits `ba3184d` and `3126089` change docs only). Verdict: **BLOCKED**, pending the human evidence records for T-46 and T-4. Those two items are Human-reported PASS; evidence record pending (architecture §9.5). They are not verified.
 
 | Command / run | Result |
 |---------------|--------|
@@ -98,9 +98,10 @@ Source: `docs/verification-report.md` (branch `feature/simple-todo-app`, HEAD `e
 | `npm run check:trace` (`node scripts/check-test-ids.js`) | Exit 0; "35 ids checked, 168 test names scanned"; **0 missing** |
 | `npm audit` | Exit 0; **found 0 vulnerabilities** |
 | Node 22.24.0 rerun (spec Q-6), unit and e2e | Unit **100 pass, 0 fail**; e2e **132 pass, 0 fail** |
-| Node 26 run | **Not Found:** no Node 26 test run is recorded in `docs/verification-report.md`. |
+| Node 26.13.1 run (unit and e2e) | **Not Found:** `docs/verification-report.md` records no test run on Node 26.13.1. Only Node 22.24.0 is evidenced. Node 26.13.1 is not verified. |
+| Offline check (T-42) | Approximation only: run with a proxy pointed at a dead port to block network access, recorded at G5 P2. It is not a true network-disabled run. A release re-run is on the release checklist. |
 | Coverage | **Not Found:** no coverage tool or script in `package.json`. |
-| Safari and Edge | **Not Found / not run:** Safari needs a macOS host; Edge was not run (T-46, BLOCKED). |
+| Safari (macOS) and Edge (Windows) | **Not run by automation** (Safari needs a macOS host). Human-reported PASS; evidence record pending (architecture §9.5). **Not verified.** (T-46) |
 
 NFR-6 (performance, relative threshold 2.0 times the 10-task baseline, 5 ms floor): ratio **1.12** in Chromium and **1.63** in Firefox (both within the limit of 2).
 
@@ -137,17 +138,18 @@ EXIT=0
 Traceability spot-check: 17 of 17 sampled rows in `docs/traceability.md` resolve to real files and test names (by hand). `check:trace` checks ID presence only, not file links.
 
 ## Known Limitations
-- **Safari and Edge not yet run — T-46 [HUMAN, MANUAL], BLOCKED.** The `architecture.md` §9.5 checklist has not been run in Safari (needs a macOS host, which is Not Found on the test host) or Edge. NFR-10 is verified only for Chromium and Firefox. This is the agreed browser coverage (D-7, R-1).
-- **`.env` and token confirmation — T-4 [HUMAN], Todo.** A human must confirm in writing that any workspace `.env` is git-ignored and that a live-looking token found in the workspace has been rotated. No `.env` value was read for this PR. Release-only; it does not gate code.
+- **Safari (macOS) and Edge (Windows) — T-46 [HUMAN, MANUAL]: Human-reported PASS; evidence record pending (architecture §9.5). Not verified.** No automated run exists for either browser. Safari needs a macOS host, which is Not Found on the test host. NFR-10 is verified by automation only for Chromium and Firefox. The verdict stays BLOCKED until the per-browser evidence records are filed (D-7, R-1).
+- **`.env` and token confirmation — T-4 [HUMAN]: Human-reported PASS; evidence record pending (architecture §9.5). Not verified.** The human must record the git-ignore check and the token rotation in the release record. No `.env` value was read for this PR. Release-only; it does not gate code.
+- **T-47 [HUMAN] is open.** The release re-check of the Playwright pin and browser versions (R-2) is Todo and not yet due.
 - **Shared `file://` storage origin (R-3, Q-3).** Every `file://` page may share one browser storage origin, so other local HTML files could read or overwrite the task key. Moving the project folder may hide saved tasks. Accepted by a human decision (Q-3); documented in README.
 - **No CI (Q-6).** Tests run locally on Windows with Node 22 LTS. No CI run exists for this PR.
 - **Dev-only `playwright` pin 1.65.2 (D-1, R-2).** This is the only dependency added. It is pinned exactly and is used only by tests. Re-confirmation at release is T-47 [HUMAN].
 - **OI-11 documentation conflict.** `docs/requirements.md` §8 lists OI-11 (reserved-title rule and message wording) as Open (assumed). `docs/architecture.md` §11.2 records it as resolved, and the message `Task title cannot be "Not Found".` is implemented and tested. Product owner to confirm the wording (verification defect D-V1).
-- Offline (network disabled) run of `npm test` and `npm run test:e2e` (T-42) is moved to the release checklist (G5 P2); it is not in this verification run.
+- Offline check (T-42, recorded at G5 P2): a proxy pointed at a dead port was used to block network access. This is an approximation, not a true network-disabled run. A release re-run is on the release checklist and is not part of the verification run.
 - No dedicated secret-leakage test. The app stores no credentials; related NFR-3 console and request checks pass.
 - Over-length stored titles (more than 255 code points) are shown as stored, with no display cap (D-4, Q-4).
 - No coverage tool is configured (Not Found).
-- Node 26: no run recorded (see Test Evidence).
+- Node 26.13.1: no test run is recorded in the verification report (see Test Evidence). Not verified.
 
 ## Reviewer Checklist
 - [ ] Requirements in docs/requirements.md are met (FR/NFR table checked)
@@ -159,7 +161,8 @@ Traceability spot-check: 17 of 17 sampled rows in `docs/traceability.md` resolve
 - [ ] Docs in sync: README, CHANGELOG, traceability.md, .env.example
 - [ ] Known limitations acceptable
 
-Human gates (not complete at drafting time):
-- [ ] G8: human approves this PR description and authorises the publish step
-- [ ] T-46 [HUMAN, MANUAL]: Safari (macOS) and Edge runs per `docs/architecture.md` §9.5 are done and evidence is recorded (BLOCKED)
-- [ ] T-4 [HUMAN]: `.env` is confirmed git-ignored and any live-looking token is confirmed rotated, recorded in the release record (Todo)
+Human gates (open at drafting time):
+- [x] G8: human approved pushing the branch and opening a draft PR (push_draft)
+- [ ] T-46 [HUMAN, MANUAL]: Safari (macOS) and Edge evidence records per `docs/architecture.md` §9.5 are filed (human-reported PASS; evidence record pending)
+- [ ] T-4 [HUMAN]: `.env` git-ignore check and token rotation are recorded in the release record (human-reported PASS; evidence record pending)
+- [ ] T-47 [HUMAN]: release re-check of the Playwright pin (R-2) (Todo, open)
